@@ -138,7 +138,9 @@ function Dialog({ view, onClose, hideGuide, active }) {
     lab: ['story', 'Read my story', 'Find out what connects the engineering and the product ideas.'],
   };
   const [id, link, hint] = suggestions[active] || suggestions.home;
-  return <dialog ref={dialog} className="dialog" aria-labelledby="dialog-title" onClose={onClose} onClick={e => { if (e.target === e.currentTarget) { const rect = e.currentTarget.getBoundingClientRect(); if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) onClose(); } }}>
+  return <dialog ref={dialog} className="dialog" aria-labelledby="dialog-title"
+    onCancel={event => { event.preventDefault(); onClose(); }}
+    onClose={event => { if (!event.currentTarget.open) onClose(); }} onClick={e => { if (e.target === e.currentTarget) { const rect = e.currentTarget.getBoundingClientRect(); if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) onClose(); } }}>
     <div className="dialog-inner"><button className="icon-button close" onClick={onClose} aria-label="Close dialog"><Icon name="x"/></button>
     {item ? <><p className="eyebrow">{item.category}</p><h2 id="dialog-title">{item.title}</h2><p className="question">{item.question}</p><h3>My contribution</h3><p>{item.contribution}</p><h3>Scope</h3><p>{item.scope}</p><ul className="tags">{item.stack.map(tech => <li key={tech}>{tech}</li>)}</ul></>
     : <><div className="guide-icon"><OrbitGlyph/></div><p className="eyebrow">Portfolio companion</p><h2 id="dialog-title">I’m Orbit.</h2><p>{hint}</p><a className="button primary" href={'#'+id} onClick={onClose}>{link}</a><button className="hide-guide" onClick={hideGuide}>Hide companion</button></>}

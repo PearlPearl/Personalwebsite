@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test('ships readable HTML and loads its artwork under the repository path', async ({ page, request }, info) => {
   const response = await request.get('./');
@@ -80,4 +81,18 @@ test('respects reduced motion and fits narrow or enlarged layouts', async ({ pag
     await page.addStyleTag({ content: 'html {font-size:125%}' });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   }
+});
+
+test('passes automated accessibility checks in both themes and a field note', async ({ page }) => {
+  await page.goto('./');
+  const audit = async () => {
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations.map(({ id, nodes }) => ({ id, elements: nodes.map(node => node.target) }))).toEqual([]);
+  };
+  await audit();
+  await page.getByRole('button', { name: 'Use light theme' }).click();
+  await audit();
+  await page.getByRole('button', { name: 'Read field note: Rethinking a travel portal' }).click();
+  await audit();
 });
