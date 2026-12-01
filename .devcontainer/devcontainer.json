@@ -1,0 +1,9 @@
+{
+  "name": "Vedha portfolio",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "npm ci && npx playwright install --with-deps chromium",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "Portfolio", "onAutoForward": "notify" }
+  }
+}
