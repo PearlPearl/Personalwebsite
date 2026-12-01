@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0a0c14" />
+    <meta name="theme-color" content="#071010" />
     <meta name="description" content="Meet Vedha, a full-stack engineer exploring enterprise software, thoughtful interfaces and personal product ideas." />
     <link rel="icon" type="image/svg+xml" href="./mark.svg" />
     <title>Vedha — Full-stack engineer &amp; builder</title>
-    <script>try{const t=localStorage.getItem('vedha-theme');if(t==='light')document.documentElement.dataset.theme=t}catch{}</script>
+    <script>try{const t=localStorage.getItem('vedha-theme');if(t==='light')document.documentElement.dataset.theme=t;if(localStorage.getItem('vedha-motion')!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.intro='1'}catch{}</script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { profile, cases, practice, concept } from './profile.js';
 import { Icon, Mark } from './icons.jsx';
+import Portrait from './art/Portrait.jsx';
+import WorkStudy from './art/WorkStudy.jsx';
 import { usePreference, useReducedMotion } from './preferences.js';
 
-const sections = [['home', 'Overview'], ['story', 'My story'], ['work', 'Work'], ['lab', 'Lab']];
+const sections = [['home', 'Portrait'], ['story', 'My story'], ['work', 'Work'], ['lab', 'Lab']];
 
 function Brand() {
   return <a href="#home" className="brand" aria-label="Vedha, home"><Mark/><span>vedha<span className="accent">.</span></span></a>;
@@ -48,35 +50,33 @@ function OrbitGlyph() {
 }
 
 function Hero({ running, reduced, toggleMotion, showOrbit, openGuide }) {
-  const figure = useRef(null);
-  const [visible, setVisible] = useState(true);
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
-    if (figure.current) observer.observe(figure.current);
-    return () => observer.disconnect();
-  }, []);
+  const [replay, setReplay] = useState(0);
   return <section id="home" aria-labelledby="intro-title" className="hero">
-    <div className="shell">
-      <div className="hero-layout">
-        <div className="hero-copy">
-          <p className="eyebrow"><span className="signal" aria-hidden="true"/>Personal portfolio</p>
-          <h1 id="intro-title"><span className="hello">Hi, I’m</span> {profile.name}<span className="accent">.</span></h1>
-          <p className="hero-role">{profile.role}</p>
-          <p className="hero-intro">{profile.intro}</p>
-          <div className="hero-actions"><a className="button primary" href="#story"><Icon name="book" size={17}/>My story</a><a className="button secondary" href="#work"><Icon name="layers" size={18}/>Explore my work</a></div>
-        </div>
-        <figure ref={figure} className="scene" data-moving={running && visible}>
-          <div className="drafting-field" aria-hidden="true"><i className="scan"/><i className="orbit-line one"/><i className="orbit-line two"/><i className="cross c1"/><i className="cross c2"/><i className="cross c3"/><i className="ticks"/></div>
-          <picture><source media="(max-width: 540px)" srcSet="./art/orbit-480.webp 480w, ./art/orbit-960.webp 960w" sizes="82vw"/><img className="sculpture" src="./art/orbit-960.webp" width="960" height="960" fetchPriority="high" alt="An interlocking violet metal ribbon with lime inlays, suspended in an orbital diagram."/></picture>
-          <figcaption><span className="caption-leader" aria-hidden="true"/> Orbit <span>/</span> Form study</figcaption>
-        </figure>
+    <div className="hero-threads" aria-hidden="true">
+      <svg viewBox="0 0 1600 800" preserveAspectRatio="none">
+        <path d="M-60 705C170 675 439 815 747 677S1226 109 1672 246"/>
+        <path d="M-40 712C186 674 443 825 752 688S1231 130 1678 258"/>
+        <circle cx="747" cy="677" r="3"/><circle cx="46" cy="694" r="2"/>
+      </svg>
+    </div>
+    <div className="shell hero-stage">
+      <div className="hero-copy">
+        <p className="eyebrow"><i className="signal" aria-hidden="true"/>Full-stack engineer</p>
+        <h1 id="intro-title"><em>Hi, I’m</em>{' '}<span>{profile.name}<b>.</b></span></h1>
+        <p className="hero-intro">{profile.intro}</p>
+        <div className="hero-actions"><a className="button primary" href="#story">Explore my story</a><a className="text-action" href="#work">Selected work</a></div>
       </div>
-      <div className="hero-rail">
-        <a className="scroll-link" href="#story"><Icon name="mouse" size={17}/>Scroll to explore</a>
-        <div className="scene-controls">
-          {showOrbit && <button onClick={openGuide} className="orbit-trigger"><OrbitGlyph/>Meet Orbit</button>}
-          {!reduced && <button className="icon-button motion" onClick={toggleMotion} aria-label={running ? 'Pause motion' : 'Resume motion'} title={running ? 'Pause motion' : 'Resume motion'}><Icon name={running ? 'pause' : 'play'} size={15}/></button>}
-        </div>
+      <figure className="scene" data-moving={running}>
+        <Portrait running={running} replay={replay}/>
+        <figcaption><i className="readout" aria-hidden="true"/>Self-portrait <span>/</span> Point study</figcaption>
+      </figure>
+    </div>
+    <div className="shell hero-rail">
+      <a className="scroll-link" href="#story"><span className="scroll-stem" aria-hidden="true"/>Scroll to explore</a>
+      <div className="scene-controls">
+        {running && <button className="replay" onClick={() => setReplay(n => n+1)}><Icon name="replay" size={16}/>Replay portrait</button>}
+        {!reduced && <button className="icon-button motion" onClick={toggleMotion} aria-label={running ? 'Pause motion' : 'Resume motion'} title={running ? 'Pause motion' : 'Resume motion'}><Icon name={running ? 'pause' : 'play'} size={15}/></button>}
+        {showOrbit && <button onClick={openGuide} className="orbit-trigger"><OrbitGlyph/>Meet Orbit</button>}
       </div>
     </div>
   </section>;
@@ -88,37 +88,41 @@ function SectionTitle({ label, title, id }) {
 
 function Story() {
   return <section className="section story-section" id="story" aria-labelledby="story-title"><div className="shell">
-    <div className="section-intro"><SectionTitle label="My story" title={profile.story.title} id="story-title"/><p className="lead">{profile.story.intro}</p></div>
+    <div className="section-intro"><SectionTitle label="My story" title={<>The person <em>behind the code.</em></>} id="story-title"/><p className="lead">{profile.story.intro}</p></div>
     <div className="chapters">{profile.story.chapters.map((chapter) => <article key={chapter.title}><div className="accent-rule" data-motion-rule/><h3>{chapter.title}</h3><p>{chapter.text}</p></article>)}</div>
   </div></section>;
 }
 
-function WorkArt({ variant }) {
-  return <div className={'work-art '+variant} aria-hidden="true">{variant === 'stack'
-    ? <div className="plates"><i/><i/><i/><i/></div>
-    : <div className="route-globe"><i/><i/><i/><b/></div>}</div>;
-}
-
-function Work({ onRead }) {
+function Work({ onRead, running }) {
+  const [selected, setSelected] = useState(0);
+  const item = cases[selected];
   return <section className="section work-section" id="work" aria-labelledby="work-title"><div className="shell">
-    <div className="section-intro"><SectionTitle label="Selected work" title="Engineering field notes." id="work-title"/><p className="lead">A closer look at the questions behind my work in travel technology and enterprise software.</p></div>
-    <div className="features">{cases.slice(0, 2).map(item => <article className="work-card" key={item.id}>
-      <WorkArt variant={item.art}/><div className="card-copy"><p className="micro">{item.category}</p><h3>{item.title}</h3><p>{item.summary}</p><button className="read-note" onClick={() => onRead(item.id)} aria-label={'Read field note: '+item.title}>Read field note <Icon name="plus" size={16}/></button></div>
-    </article>)}</div>
-    <div className="further-notes">{cases.slice(2).map(item => <button key={item.id} className="note-row" onClick={() => onRead(item.id)}><span className="micro">{item.category}</span><span>{item.title}</span><Icon name="plus" size={20}/></button>)}</div>
+    <div className="section-intro"><SectionTitle label="Selected work" title={<>Engineering <em>field notes.</em></>} id="work-title"/><p className="lead">Five questions from my work in travel technology and enterprise software. Choose a note to explore the work behind it.</p></div>
+    <div className="work-index">
+      <div className="work-selector" role="group" aria-label="Choose a field note">
+        {cases.map((entry,index) => <button className="work-option" type="button" aria-pressed={selected===index} aria-controls="field-note" onClick={() => setSelected(index)} key={entry.id}>
+          <span className="selection-dot" aria-hidden="true"/><span><span className="micro">{entry.category}</span><strong>{entry.title}</strong></span><span className="selection-mark" aria-hidden="true">{selected===index?'●':'○'}</span>
+        </button>)}
+      </div>
+      <article id="field-note" className="work-preview" aria-labelledby="preview-title">
+        <div className="study-drawing"><WorkStudy id={item.id} running={running}/></div>
+        <div className="preview-copy" aria-live="polite"><h3 id="preview-title">{item.title}</h3><p>{item.summary}</p>
+          <button className="read-note" onClick={() => onRead(item.id)} aria-label={'Read field note: '+item.title}>Read field note <Icon name="plus" size={16}/></button></div>
+      </article>
+    </div>
   </div></section>;
 }
 
 function Practice() {
   return <section className="section practice" aria-labelledby="practice-title"><div className="shell practice-grid">
-    <div><SectionTitle label="Engineering approach" title="How I build." id="practice-title"/><p className="lead">I start with the workflow, follow it across layers and check what a change means for the person on the other side of the screen.</p></div>
+    <div><SectionTitle label="Engineering approach" title={<>How I <em>build.</em></>} id="practice-title"/><p className="lead">I start with the workflow, follow it across layers and check what a change means for the person on the other side of the screen.</p></div>
     <dl className="skills">{practice.map(([name, tools]) => <div key={name}><dt>{name}</dt><dd>{tools}</dd></div>)}</dl>
   </div></section>;
 }
 
 function Lab() {
   return <section id="lab" className="section lab-section" aria-labelledby="lab-title"><div className="shell">
-    <SectionTitle label="Personal lab" title="An idea I’m exploring." id="lab-title"/>
+    <SectionTitle label="Personal lab" title={<>An idea <em>I’m exploring.</em></>} id="lab-title"/>
     <article className="lab-card"><div className="lab-art" aria-hidden="true"><div className="life-symbol"><i/><i/><i/><i/></div></div>
     <div className="lab-copy"><span className="concept-label">Product concept</span><h3>{concept.name}</h3><p>{concept.description}</p><details><summary>Inside the idea <Icon name="plus" size={16}/></summary><p>{concept.detail}</p></details></div></article>
   </div></section>;
@@ -157,7 +161,7 @@ export default function App() {
   const [view, setView] = useState(null);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0a0c14' : '#f4f5f1';
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#071010' : '#f5f3ec';
   }, [theme]);
   useEffect(() => {
     if (!running) return;
@@ -181,7 +185,7 @@ export default function App() {
     return () => window.removeEventListener('scroll', scroll);
   }, []);
   return <><a className="skip" href="#main">Skip to content</a><Header theme={theme} toggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} active={active}/>
-    <main id="main" tabIndex="-1"><Hero running={running} reduced={reduced} toggleMotion={() => setMotion(running ? 'off' : 'on')} showOrbit={guide !== 'hidden'} openGuide={() => setView('orbit')}/><Story/><Work onRead={setView}/><Practice/><Lab/></main>
+    <main id="main" tabIndex="-1"><Hero running={running} reduced={reduced} toggleMotion={() => setMotion(running ? 'off' : 'on')} showOrbit={guide !== 'hidden'} openGuide={() => setView('orbit')}/><Story/><Work onRead={setView} running={running}/><Practice/><Lab/></main>
     <footer className="footer"><div className="shell footer-inner"><Brand/><div><button className="footer-link" onClick={() => {setGuide('shown');setView('orbit');}}>{guide === 'hidden' ? 'Show Orbit' : 'Ask Orbit'}</button><a href={profile.repository}><Icon name="github" size={16}/>Portfolio on GitHub</a><a href="#home">Back to top</a></div></div></footer>
     <Dialog view={view} onClose={() => setView(null)} hideGuide={() => { setView(null); setGuide('hidden'); }} active={active}/>
   </>;

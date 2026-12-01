@@ -3,7 +3,7 @@ export const profile = {
   name: 'Vedha',
   repository: 'https://github.com/PearlPearl/Personalwebsite',
   role: 'Full-stack engineer & product-minded builder.',
-  intro: 'I build software for the people who use it. My work connects complex business workflows with clear, thoughtful digital experiences.',
+  intro: 'I trace the path from a business rule to the person using the screen. I build enterprise software, untangle booking workflows, and sketch ideas for products of my own.',
   story: {
     title: 'The person behind the code.',
     intro: 'I like understanding how things fit together. A booking screen might look simple, but behind it are fares, passengers, tickets and people trying to get somewhere.',

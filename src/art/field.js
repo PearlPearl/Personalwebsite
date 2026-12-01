@@ -12,7 +12,7 @@ function randomGenerator(seed) {
 const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
 const palette = Array.from({ length: 18 }, (_, i) => {
   const t = i / 17;
-  return 'rgb('+Math.round(7+188*t**1.85)+','+Math.round(55+199*t)+','+Math.round(59+183*t)+')';
+  return 'rgb('+Math.round(5+150*t**2.3)+','+Math.round(54+201*t**.67)+','+Math.round(64+191*t**.7)+')';
 });
 
 export function makeField(bytes) {
@@ -24,12 +24,16 @@ export function makeField(bytes) {
   for (let i = 0; i < bytes.length; i += 3) {
     const [column, row, light] = [bytes[i], bytes[i+1], bytes[i+2]];
     const tone = (light/255)**0.63;
-    const x = 213 + (column + (row % 2)*.39 + (random()-.5)*.37)*3.02;
-    const y = 39 + (row + (random()-.5)*.31)*3.02;
+    let x = 213 + (column + (row % 2)*.39 + (random()-.5)*.37)*3.02;
+    let y = 39 + (row + (random()-.5)*.31)*3.02;
+    if (column>83 && random()<(column-83)/250) {
+      x+=6+random()**2*88;
+      y+=(random()-.5)*17;
+    }
     const angle = random()*Math.PI*2;
     const flight = 64 + random()**1.45*385;
     const point = {
-      x, y, size: .70 + 1.86*tone + random()*.35,
+      x, y, size: .80 + 2.08*tone + random()*.35,
       band: Math.round(clamp(tone*.94+random()*.055)*17),
       dx: Math.cos(angle)*flight + (x-400)*.25,
       dy: Math.sin(angle)*flight*.72,
@@ -52,11 +56,24 @@ export function makeField(bytes) {
     return { x, y, size: .65 + random()**2*3.2, alpha:.16+random()*.58,
       trail:i%9 === 0 ? random()*25+4 : 0, warm:i%33===0 };
   });
-  return { points, links, dust, positions:new Float32Array(points.length*2) };
+  const anchors = [];
+  for (let i=0;i<points.length;i+=89) {
+    const p=points[i];
+    if (p.x>400 && p.band>4 && p.y>100 && p.y<550) anchors.push(i);
+  }
+  const facets = [];
+  for (const [index,a] of anchors.entries()) {
+    const near = anchors.slice(index+1).map(b => ({
+      b, distance:(points[a].x-points[b].x)**2+(points[a].y-points[b].y)**2,
+    })).filter(edge => edge.distance<56**2).sort((l,r) => l.distance-r.distance);
+    for (const edge of near.slice(0,2)) facets.push([a,edge.b]);
+  }
+  const drawOrder=points.map((_,i) => i).sort((a,b) => points[a].band-points[b].band);
+  return { points, links, dust, anchors, facets, drawOrder, positions:new Float32Array(points.length*2) };
 }
 
 export function paintField(ctx, field, time, pointer = null) {
-  const { points, links, positions, dust } = field;
+  const { points, links, positions, dust, anchors, facets, drawOrder } = field;
   const progress = clamp(time / FORMATION_MS);
   ctx.clearRect(0, 0, FIELD_WIDTH, FIELD_HEIGHT);
   // Exposures around the silhouette remain sparse enough to leave the eyes readable.
@@ -71,7 +88,8 @@ export function paintField(ctx, field, time, pointer = null) {
     }
   }
   ctx.globalAlpha = 1;
-  for (let i=0; i<points.length; i++) {
+  let band=-1;
+  for (const i of drawOrder) {
     const p = points[i];
     const t = clamp((progress - p.delay)/(1-p.delay));
     const eased = 1-(1-t)**3;
@@ -87,7 +105,7 @@ export function paintField(ctx, field, time, pointer = null) {
       }
     }
     positions[2*i]=x; positions[2*i+1]=y;
-    ctx.fillStyle = palette[p.band];
+    if (band!==p.band) { band=p.band; ctx.fillStyle=palette[band]; }
     const size = p.size*(.51+.49*eased);
     ctx.fillRect(x-size/2,y-size/2,size,size);
   }
@@ -97,6 +115,17 @@ export function paintField(ctx, field, time, pointer = null) {
     const xx=positions[2*b], yy=positions[2*b+1];
     if ((xx-x)**2+(yy-y)**2 < 23**2) { ctx.moveTo(x,y); ctx.lineTo(xx,yy); }
   }
-  ctx.strokeStyle = 'rgba(95,235,219,'+(.22+.31*(1-progress))+')';
+  ctx.strokeStyle = 'rgba(95,235,219,'+(.37+.31*(1-progress))+')';
   ctx.lineWidth=.68; ctx.stroke();
+  // A second, coarser net makes the connections legible as the right cheek resolves.
+  ctx.beginPath();
+  for (const [a,b] of facets) {
+    const x=positions[2*a], y=positions[2*a+1];
+    const xx=positions[2*b], yy=positions[2*b+1];
+    if ((xx-x)**2+(yy-y)**2<100**2) { ctx.moveTo(x,y);ctx.lineTo(xx,yy); }
+  }
+  ctx.strokeStyle='rgba(156,255,243,'+(.34+.22*(1-progress))+')';
+  ctx.lineWidth=.82;ctx.stroke();
+  ctx.fillStyle='#c4fff3';
+  for (const i of anchors) ctx.fillRect(positions[i*2]-1.2,positions[i*2+1]-1.2,2.4,2.4);
 }

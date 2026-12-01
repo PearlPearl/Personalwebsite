@@ -1,22 +1,21 @@
-# Vedha’s design language
+# The particle portrait
 
-The portfolio opens as a personal introduction, then gives visitors a choice between Vedha’s story, engineering work and product ideas. The reference films inform the visual grammar. Every illustration, mark and line of copy is original to this site.
+Vedha’s face is the first artwork in the portfolio. Scattered cyan points follow curved paths into the forehead, glasses and beard. Fine connections appear as neighboring points meet. A wider mesh across one cheek and a loose spray at the edge keep the portrait visibly digital.
 
-| Reference | Observation | Translation |
-| --- | --- | --- |
-| Film 1 | A lime segmented hexagon opens out across a midnight field. Violet facets and widely set titles hold the frame. | A sculptural, faceted orbital form sits beside the name. Lime punctuates the headline. The monogram uses the same angled cuts. |
-| Film 2 | Groups move into aligned brackets, then settle into compact rows. The background carries faint technical traces. | Work notes open in place. The background has fine drafting lines and a gently moving trace. A stable baseline anchors the transitions. |
-| Film 3 | Layered indigo panels, a segmented ring, pale violet scan lines and corner details organize a dense composition. | Orbit uses layered geometry and a restrained framing reticle. Recurring marks connect the hero to original cover illustrations. |
-| Film 4 | Steady tables, narrow lime highlights and quiet activity at the edges leave the foreground readable. | Content rows keep a strong reading order. Animation lives mainly around the artwork and can be paused. |
+## References and composition
 
-## Color and type
+The owner’s portrait supplies facial proportions. The edited cyan illustration supplies the halftone, black negative space and dissolving edge. The Obake portfolio and the supplied screen recording inform the movement from scattered marks to a readable image. Curved traces, small registration marks and the contrast between dense and empty regions carry forward details from the earlier motion references.
 
-Midnight navy grounds the dark theme. Soft white carries the personal voice, pale slate carries prose, acid lime identifies primary actions, and violet belongs to the illustrations. The light theme uses cool paper, ink and a deep olive accent. Broad, close-set headings echo the broadcast lettering. A compact monospace face distinguishes navigation details and captions.
+A wide screen places Vedha’s name and portrait on opposing sides of the same field. On a narrow screen the introduction and drawing flow down the page. Archivo gives the name weight, Instrument Serif supplies the handwritten quality of the greeting, and IBM Plex Mono identifies artwork and controls. All three fonts are served locally.
 
-## Composition and motion
+## Color and rhythm
 
-The mobile sequence is introduction, orbital sculpture, story, selected work, practice and personal concepts. Use native scrolling, generous touch targets and ordinary anchor links. The companion is an optional in-page guide. Motion uses slow orbital drift and short scroll-triggered transitions. A still composition communicates the same information with reduced motion, a paused scene or a narrow screen.
+A deep blue-green field holds cyan particles and warm white type. The story chapter opens onto pale paper. The engineering notes return to ink, where the visitor can select a case and watch its drawing change shape. The quieter practice and product chapters continue the same typographic system. The light theme retains a dark plate behind the cyan portrait.
 
-## Editorial voice
+## Motion
 
-Write in the first person. Describe the engineering question and Vedha’s own contribution. Use the preferred public name and evidence-backed experience themes. Identify LifeHub as a concept wherever it appears.
+The portrait assembles once on entry and can be replayed. Proximity to the pointer gently displaces nearby points on devices with a mouse. The renderer sleeps after settling and suspends when the artwork or tab is hidden. Reduced motion and unavailable animation data use a digital still. Project illustrations morph between five forms while text and controls stay in place. Navigation uses native scrolling.
+
+## Assets and content
+
+The published portrait consists of a point field and its rendered WebP still. The source photograph and intermediate working images stay outside the repository. Work notes describe contributions, and LifeHub is labeled as a concept.

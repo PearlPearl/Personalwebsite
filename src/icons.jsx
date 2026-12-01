@@ -1,4 +1,5 @@
 const paths = {
+  replay: <><path d="M4 9a8 8 0 1 1 .4 7M4 3v6h6"/></>,
   sun: <><circle cx="12" cy="12" r="3.7"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></>,
   moon: <path d="M20.2 15.1A8.8 8.8 0 0 1 8.9 3.8 8.9 8.9 0 1 0 20.2 15.1Z"/>,
   github: <><path d="M9 20c-4.6 1.4-4.6-2.3-6.4-2.7M15 22v-3.6c0-1 .1-1.5-.5-2.1 3.5-.4 7.1-1.7 7.1-7.6 0-1.6-.5-2.9-1.5-4 .2-1 .2-2.4-.2-3.4 0 0-1.3-.4-4.2 1.6a14 14 0 0 0-7.5 0C5.3.9 4 1.3 4 1.3c-.4 1-.4 2.4-.2 3.4a5.7 5.7 0 0 0-1.5 4c0 5.9 3.6 7.2 7.1 7.6-.6.5-.7 1.3-.7 2.1V22"/></>,
@@ -14,5 +15,6 @@ export function Icon({ name, size=20 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 export function Mark() {
-  return <svg width="30" height="27" viewBox="0 0 32 28" fill="currentColor" aria-hidden="true"><path d="m0 2 12 24h7L7 2zm22 0-7 14 4 8L30 2z"/></svg>;
+  const rows = ['1100011','1100011','0110110','0110110','0011100','0001000'];
+  return <svg width="29" height="26" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true">{rows.flatMap((row,y) => [...row].map((bit,x) => bit==='1' && <rect key={y*7+x} x={x*4} y={y*4} width="3.25" height="3.25"/>))}</svg>;
 }

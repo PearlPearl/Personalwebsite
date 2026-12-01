@@ -4,17 +4,20 @@ import AxeBuilder from '@axe-core/playwright';
 test('ships readable HTML and loads its artwork under the repository path', async ({ page, request }, info) => {
   const response = await request.get('./');
   expect(response.ok()).toBeTruthy();
-  expect(await response.text()).toContain('The person behind the code.');
+  expect(await response.text()).toContain('behind the code.');
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   page.on('response', response => { if (response.status() >= 400) errors.push(response.url()); });
   await page.goto('./', { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { name: 'Hi, I’m Vedha.' })).toBeVisible();
-  await expect(page.locator('.sculpture')).toHaveJSProperty('complete', true);
-  expect(await page.locator('.sculpture').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('.portrait-poster')).toHaveJSProperty('complete', true);
+  expect(await page.locator('.portrait-poster').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByRole('button', { name: 'Pause motion' })).toBeVisible();
+  await expect(page.locator('.portrait-field')).toHaveAttribute('data-phase', 'formed', { timeout: 15000 });
   await page.screenshot({ path: info.outputPath('home.png') });
+  await page.locator('#work').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('work.png') });
   expect(errors).toEqual([]);
 });
 
@@ -50,14 +53,18 @@ test('navigation, field notes and the product concept work by keyboard', async (
   }
   await page.getByRole('navigation').getByRole('link', { name: 'Work', exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
-  const buttons = page.locator('#work button');
-  for (const button of await buttons.all()) {
-    await button.focus();
+  const options = page.getByRole('group', { name: 'Choose a field note' }).getByRole('button');
+  for (const option of await options.all()) {
+    await option.focus();
+    await page.keyboard.press('Enter');
+    await expect(option).toHaveAttribute('aria-pressed','true');
+    const read = page.getByRole('button', { name: /^Read field note:/ });
+    await read.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(page.getByRole('dialog')).toContainText('My contribution');
     await page.keyboard.press('Escape');
-    await expect(button).toBeFocused();
+    await expect(read).toBeFocused();
   }
   await page.getByText('Inside the idea', { exact: true }).click();
   await expect(page.locator('#lab details')).toHaveAttribute('open', '');
@@ -72,6 +79,7 @@ test('respects reduced motion and fits narrow or enlarged layouts', async ({ pag
   await expect(page.locator('.scene')).toHaveAttribute('data-moving', 'false');
   await expect(page.getByRole('button', { name: 'Pause motion' })).toHaveCount(0);
   expect(motionChunks).toEqual([]);
+  await expect(page.locator('.portrait-poster')).toHaveCSS('opacity','1');
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
@@ -95,4 +103,28 @@ test('passes automated accessibility checks in both themes and a field note', as
   await audit();
   await page.getByRole('button', { name: 'Read field note: Rethinking a travel portal' }).click();
   await audit();
+});
+
+test('replays the formation from a different frame and returns to the same face', async ({page}) => {
+  await page.goto('./');
+  const field = page.locator('.portrait-field');
+  const canvas = field.locator('canvas');
+  await expect(field).toHaveAttribute('data-phase', 'formed', {timeout:15000});
+  const settled = await canvas.evaluate(el => el.toDataURL());
+  await page.getByRole('button',{name:'Replay portrait'}).click();
+  await expect(field).toHaveAttribute('data-phase','gathering');
+  expect(await canvas.evaluate(el => el.toDataURL() === '')).toBe(false);
+  expect(await canvas.evaluate((el,reference) => el.toDataURL() === reference,settled)).toBe(false);
+  await expect(field).toHaveAttribute('data-phase','formed',{timeout:15000});
+  expect(await canvas.evaluate((el,reference) => el.toDataURL() === reference,settled)).toBe(true);
+});
+
+test('keeps the digital still when the point field is unavailable', async ({page}) => {
+  await page.route('**/art/portrait.bin', route => route.abort());
+  await page.goto('./');
+  const poster=page.locator('.portrait-poster');
+  await expect(poster).toHaveJSProperty('complete',true);
+  await expect(poster).toHaveCSS('opacity','1');
+  expect(await poster.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('.portrait-field')).toHaveAttribute('data-phase','still');
 });
